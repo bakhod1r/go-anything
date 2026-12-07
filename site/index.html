@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go Anything: port code to Go, one piece at a time</title>
+<meta name="description" content="Record what your original code does, write the Go port, and let a gate decide when it is done.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #14202b; --muted: #526273; --line: #d9e1e8;
+    --accent: #00798f; --accent-bg: #e6f6fa; --code-bg: #f3f6f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1923; --fg: #e8eef3; --muted: #9bacbb; --line: #25343f;
+      --accent: #4fd0e8; --accent-bg: #12303a; --code-bg: #16242f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 28px; text-align: center; }
+  header img { width: 96px; height: 96px; }
+  h1 { font-size: 2.2rem; margin: 18px 0 8px; line-height: 1.2; }
+  .lead { color: var(--muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto; }
+  nav { margin-top: 22px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  nav a {
+    padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px;
+    text-decoration: none; font-weight: 600;
+  }
+  nav a.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  section { padding: 28px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.4rem; margin: 0 0 12px; }
+  pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-size: .9rem; margin: 12px 0;
+  }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  pre code { background: none; padding: 0; }
+  ol.steps { padding-left: 1.2rem; }
+  ol.steps li { margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .tag {
+    display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    background: var(--accent-bg); color: var(--accent);
+  }
+  .tag.plain { background: var(--code-bg); color: var(--muted); }
+  footer { padding: 28px 0 56px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="logo.svg" alt="The Go Anything logo" width="96" height="96">
+  <h1>Go Anything</h1>
+  <p class="lead">Port code to Go piece by piece. Each piece is checked against what the original actually did.</p>
+  <nav>
+    <a class="primary" href="#quick-start">Quick start</a>
+    <a href="https://github.com/bakhod1r/go-anything">GitHub</a>
+    <a href="https://github.com/bakhod1r/go-anything/blob/main/docs/tutorial.md">Tutorial</a>
+    <a href="https://github.com/bakhod1r/go-anything/blob/main/llms.txt">llms.txt</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Record.</strong> <code>record</code> runs your original code and stores the calls and results in <code>cases.jsonl</code>.</li>
+      <li><strong>Port.</strong> You, or your coding agent, write the Go version of one unit.</li>
+      <li><strong>Diff.</strong> <code>diff</code> replays every recorded case against the Go port and groups the mismatches.</li>
+      <li><strong>Gate.</strong> <code>gate</code> is the definition of done: behavior, recording integrity, size, overflow and more.</li>
+      <li><strong>Enable.</strong> <code>enable</code> switches callers to Go with one marked block. <code>disable</code> restores your files byte for byte.</li>
+    </ol>
+    <p>Whole CLIs and HTTP servers can be ported a route at a time with <code>app</code>, and <code>obligations</code> lists what the original offers that still blocks a final lift.</p>
+  </section>
+
+  <section id="quick-start">
+    <h2>Quick start</h2>
+    <p>Ask your coding agent:</p>
+<pre><code>Install go-anything (go install github.com/bakhod1r/go-anything/cmd/go-anything@latest),
+run `go-anything setup`, read llms.txt, then run `go-anything go -- &lt;my slow command&gt;` and
+iterate until the gate passes. Stop before enabling and ask me.</code></pre>
+    <p>Or by hand:</p>
+<pre><code>go install github.com/bakhod1r/go-anything/cmd/go-anything@latest
+go-anything doctor
+go-anything go -- node benchmark.mjs</code></pre>
+    <p>The last command stops with a <code>TASK.md</code>. Write the port, then run the same command again. Recording runs your original code, so check it has no side effects you mind.</p>
+  </section>
+
+  <section id="languages">
+    <h2>Languages</h2>
+    <table>
+      <thead><tr><th>Language</th><th>Tier</th><th>What it rests on</th></tr></thead>
+      <tbody>
+        <tr><td>JavaScript</td><td><span class="tag">Verified</span></td><td>ms 2.1.3 and change-case 5.4.4, ported end to end</td></tr>
+        <tr><td>Python</td><td><span class="tag">Verified</span></td><td>roman 5.1, its own tests pass in go mode</td></tr>
+        <tr><td>Ruby</td><td><span class="tag">Verified</span></td><td>shellwords 0.3.0 (one entry point still runs the original)</td></tr>
+        <tr><td>TypeScript, Java, C, C++, Rust</td><td><span class="tag plain">Tested</span></td><td>this repository's fixtures and the e2e suite</td></tr>
+        <tr><td>PHP, Kotlin, C#</td><td><span class="tag plain">Written, never run</span></td><td>unit tests only; no runtime was available</td></tr>
+      </tbody>
+    </table>
+    <p>Verified means the full loop passed on a real third-party unit, with the log in the repository. It does not mean every program ports. One package per language is a small sample, and everything ran on macOS arm64 only.</p>
+  </section>
+
+  <section id="agents">
+    <h2>For coding agents</h2>
+    <p><code>go-anything setup</code> installs a skill and an MCP entry for Claude Code, Codex, Cursor, Gemini CLI and OpenCode. The MCP server is read-only unless started with <code>--write</code>, and it has no tools to attest or waive an obligation.</p>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p>No telemetry. The tool makes no network calls of its own.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  MIT licensed. Not affiliated with the Go project or Google.
+  <a href="https://github.com/bakhod1r/go-anything">Source on GitHub</a>.
+</footer>
+</body>
+</html>

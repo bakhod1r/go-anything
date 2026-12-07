@@ -1,6 +1,5 @@
 # build output
 /go-anything
-go-anything/
 /dist/
 *.test
 *.out
