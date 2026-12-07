@@ -1,0 +1,6 @@
+{"method": "GET", "path": "/health"}
+{"method": "GET", "path": "/slug/Hello%20World"}
+{"method": "GET", "path": "/slug/Rust%20%26%20Go"}
+{"method": "POST", "path": "/order", "body": {"item": "book", "qty": 2}}
+{"method": "POST", "path": "/order", "body": {"item": "pen", "qty": 0}}
+{"method": "GET", "path": "/nope"}

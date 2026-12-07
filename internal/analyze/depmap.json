@@ -1,0 +1,614 @@
+{
+  "npm": {
+    "lodash": {
+      "fit": "partial",
+      "go": "slices, maps and strings from the standard library"
+    },
+    "lodash-es": {
+      "fit": "partial",
+      "go": "slices, maps and strings from the standard library"
+    },
+    "underscore": {
+      "fit": "partial",
+      "go": "slices, maps and strings from the standard library"
+    },
+    "moment": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "dayjs": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "date-fns": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "uuid": {
+      "fit": "partial",
+      "go": "crypto/rand plus a small formatter"
+    },
+    "chalk": {
+      "fit": "none",
+      "go": "terminal styling has no standard equivalent"
+    },
+    "commander": {
+      "fit": "partial",
+      "go": "flag"
+    },
+    "yargs": {
+      "fit": "partial",
+      "go": "flag"
+    },
+    "minimist": {
+      "fit": "full",
+      "go": "flag"
+    },
+    "axios": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "node-fetch": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "express": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "ms": {
+      "fit": "full",
+      "go": "time.ParseDuration"
+    },
+    "semver": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "slugify": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "validator": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "ajv": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "zod": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "glob": {
+      "fit": "partial",
+      "go": "path/filepath and io/fs"
+    },
+    "mkdirp": {
+      "fit": "full",
+      "go": "os.MkdirAll"
+    },
+    "rimraf": {
+      "fit": "full",
+      "go": "os.RemoveAll"
+    },
+    "js-yaml": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "marked": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "cheerio": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "typescript": {
+      "fit": "none",
+      "go": "build-time only"
+    }
+  },
+  "pypi": {
+    "numpy": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "pandas": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "scipy": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "requests": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "httpx": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "flask": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "django": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "fastapi": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "click": {
+      "fit": "partial",
+      "go": "flag"
+    },
+    "typer": {
+      "fit": "partial",
+      "go": "flag"
+    },
+    "pyyaml": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "yaml": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "dateutil": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "pytz": {
+      "fit": "full",
+      "go": "time.LoadLocation"
+    },
+    "six": {
+      "fit": "full",
+      "go": "not needed"
+    },
+    "attrs": {
+      "fit": "full",
+      "go": "plain structs"
+    },
+    "pydantic": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "jinja2": {
+      "fit": "partial",
+      "go": "text/template"
+    },
+    "markdown": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "bs4": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "lxml": {
+      "fit": "partial",
+      "go": "encoding/xml"
+    },
+    "pillow": {
+      "fit": "partial",
+      "go": "image"
+    },
+    "sqlalchemy": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "psycopg2": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "colorama": {
+      "fit": "none",
+      "go": "terminal styling has no standard equivalent"
+    },
+    "tqdm": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    }
+  },
+  "rubygems": {
+    "rails": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "rack": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "sinatra": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "puma": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "json": {
+      "fit": "full",
+      "go": "encoding/json"
+    },
+    "nokogiri": {
+      "fit": "partial",
+      "go": "encoding/xml"
+    },
+    "rspec": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "minitest": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "rake": {
+      "fit": "partial",
+      "go": "a Makefile or go generate"
+    },
+    "thor": {
+      "fit": "partial",
+      "go": "flag"
+    },
+    "optparse": {
+      "fit": "full",
+      "go": "flag"
+    },
+    "activesupport": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "faraday": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "httparty": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "redis": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "sidekiq": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "pg": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "sequel": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "kramdown": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "redcarpet": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "i18n": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "tzinfo": {
+      "fit": "full",
+      "go": "time.LoadLocation"
+    },
+    "colorize": {
+      "fit": "none",
+      "go": "terminal styling has no standard equivalent"
+    },
+    "pastel": {
+      "fit": "none",
+      "go": "terminal styling has no standard equivalent"
+    }
+  },
+  "packagist": {
+    "laravel": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "symfony": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "guzzlehttp": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "monolog": {
+      "fit": "partial",
+      "go": "log/slog"
+    },
+    "phpunit": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "nesbot": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "carbon": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "ramsey": {
+      "fit": "partial",
+      "go": "crypto/rand plus a small formatter"
+    },
+    "league": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "doctrine": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "twig": {
+      "fit": "partial",
+      "go": "text/template"
+    },
+    "psr": {
+      "fit": "full",
+      "go": "interfaces need no package in Go"
+    },
+    "composer": {
+      "fit": "none",
+      "go": "build-time only"
+    },
+    "vlucas": {
+      "fit": "partial",
+      "go": "os.Getenv"
+    },
+    "mockery": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "predis": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "firebase": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "erusev": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "cocur": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "egulias": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "respect": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "ext-json": {
+      "fit": "full",
+      "go": "encoding/json"
+    },
+    "intervention": {
+      "fit": "partial",
+      "go": "image"
+    },
+    "phpmailer": {
+      "fit": "partial",
+      "go": "net/smtp"
+    }
+  },
+  "maven": {
+    "org.springframework": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "com.google": {
+      "fit": "partial",
+      "go": "the standard library covers part of it"
+    },
+    "org.apache": {
+      "fit": "partial",
+      "go": "the standard library covers part of it"
+    },
+    "org.junit": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "com.fasterxml": {
+      "fit": "partial",
+      "go": "encoding/json"
+    },
+    "org.slf4j": {
+      "fit": "full",
+      "go": "log/slog"
+    },
+    "ch.qos": {
+      "fit": "full",
+      "go": "log/slog"
+    },
+    "org.projectlombok": {
+      "fit": "full",
+      "go": "plain structs"
+    },
+    "io.netty": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "org.hibernate": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "org.mockito": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "org.jetbrains": {
+      "fit": "full",
+      "go": "not needed"
+    },
+    "org.jetbrains.kotlin": {
+      "fit": "full",
+      "go": "not needed"
+    },
+    "kotlinx.coroutines": {
+      "fit": "partial",
+      "go": "goroutines and channels"
+    },
+    "io.ktor": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "com.squareup": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "org.json": {
+      "fit": "full",
+      "go": "encoding/json"
+    },
+    "commons-lang3": {
+      "fit": "partial",
+      "go": "strings and slices"
+    },
+    "commons-io": {
+      "fit": "partial",
+      "go": "io and os"
+    },
+    "commons-codec": {
+      "fit": "partial",
+      "go": "encoding/hex and encoding/base64"
+    },
+    "jakarta": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "javax": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "org.yaml": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "org.bouncycastle": {
+      "fit": "none",
+      "go": "crypto and golang.org/x/crypto"
+    },
+    "joda": {
+      "fit": "partial",
+      "go": "time"
+    }
+  },
+  "nuget": {
+    "Newtonsoft": {
+      "fit": "partial",
+      "go": "encoding/json"
+    },
+    "System.Text.Json": {
+      "fit": "full",
+      "go": "encoding/json"
+    },
+    "Microsoft.Extensions": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "Microsoft.AspNetCore": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "Microsoft.EntityFrameworkCore": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "Serilog": {
+      "fit": "full",
+      "go": "log/slog"
+    },
+    "NLog": {
+      "fit": "full",
+      "go": "log/slog"
+    },
+    "AutoMapper": {
+      "fit": "none",
+      "go": "plain structs"
+    },
+    "Dapper": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    },
+    "Moq": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "xunit": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "NUnit": {
+      "fit": "full",
+      "go": "testing"
+    },
+    "FluentAssertions": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "MediatR": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "Polly": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "RestSharp": {
+      "fit": "partial",
+      "go": "net/http"
+    },
+    "CsvHelper": {
+      "fit": "partial",
+      "go": "encoding/csv"
+    },
+    "HtmlAgilityPack": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "NodaTime": {
+      "fit": "partial",
+      "go": "time"
+    },
+    "Humanizer": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "BenchmarkDotNet": {
+      "fit": "full",
+      "go": "testing benchmarks"
+    },
+    "Swashbuckle": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "StackExchange": {
+      "fit": "none",
+      "go": "no standard equivalent"
+    },
+    "Npgsql": {
+      "fit": "none",
+      "go": "database/sql with a driver"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bakhod1r/go-anything/schemas/manifest.schema.json",
+  "title": "go-anything/manifest@1: go/<unit>/go-anything.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "repo", "unit", "lang", "module_kind", "package", "end_state", "build", "exports", "kept", "messages", "float_tolerance", "ignore_key_order", "pin_clock", "tool_version"],
+  "properties": {
+    "format": {"const": "go-anything/manifest@1"},
+    "repo": {"type": "string", "minLength": 1},
+    "unit": {"type": "string", "minLength": 1},
+    "lang": {"enum": ["js", "py", "php", "rb", "java", "kt", "cs", "c", "cpp", "rs"]},
+    "module_kind": {"type": "string"},
+    "package": {"type": "string", "minLength": 1},
+    "end_state": {"enum": ["replace", "bindings", "scaffold"]},
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cmd", "classpath", "sources", "cflags", "project"],
+      "properties": {
+        "cmd": {"type": "string"},
+        "classpath": {"type": "array", "items": {"type": "string"}},
+        "sources": {"type": "array", "items": {"type": "string"}},
+        "cflags": {"type": "array", "items": {"type": "string"}},
+        "project": {"type": "string"}
+      }
+    },
+    "exports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "go_name", "owner", "file", "line", "params", "returns_hint", "throws", "mutates", "prints", "async"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "go_name": {"type": "string", "minLength": 1},
+          "owner": {"type": "string"},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 0},
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "hint", "native", "optional", "default", "out"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "hint": {"type": "string"},
+                "native": {"type": "string"},
+                "optional": {"type": "boolean"},
+                "default": {},
+                "out": {"type": "boolean"}
+              }
+            }
+          },
+          "returns_hint": {"type": "string"},
+          "throws": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "line"],
+              "properties": {"type": {"type": "string", "minLength": 1}, "line": {"type": "integer", "minimum": 0}}
+            }
+          },
+          "mutates": {"type": "array", "items": {"type": "string"}},
+          "prints": {"type": "boolean"},
+          "async": {"type": "boolean"}
+        }
+      }
+    },
+    "kept": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": {"name": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}
+      }
+    },
+    "messages": {"type": "boolean"},
+    "float_tolerance": {"type": ["number", "null"], "minimum": 0, "exclusiveMaximum": 1},
+    "ignore_key_order": {"type": "boolean"},
+    "pin_clock": {"type": "boolean"},
+    "tool_version": {"type": "string"}
+  }
+}

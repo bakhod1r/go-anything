@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bakhod1r/go-anything/schemas/audit.schema.json",
+  "title": "go-anything audit event: one line of audit.jsonl (v 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "ts", "cmd", "pass", "tool_version"],
+  "properties": {
+    "v": {"const": 1},
+    "ts": {"type": "string", "minLength": 1},
+    "cmd": {"type": "string", "minLength": 1},
+    "unit": {"type": "string"},
+    "pass": {"type": "boolean"},
+    "detail": {"type": "string"},
+    "port_sha": {"type": "string"},
+    "cases_hash": {"type": "string"},
+    "tool_version": {"type": "string"}
+  }
+}

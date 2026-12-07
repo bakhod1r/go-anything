@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- go-anything harness: compiles Program.cs with one unit (GO_ANYTHING_UNIT) and the shims under go/*/bindings. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>GoAnythingHarness</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CS0219;CS0162;CS8632;CS1591</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="$(GO_ANYTHING_UNIT)" Condition="'$(GO_ANYTHING_UNIT)' != ''" />
+    <Compile Include="$(GO_ANYTHING_REPO)/go/*/bindings/**/*.cs" Condition="'$(GO_ANYTHING_REPO)' != ''" />
+  </ItemGroup>
+</Project>

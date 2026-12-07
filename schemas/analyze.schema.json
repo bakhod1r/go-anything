@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bakhod1r/go-anything/schemas/analyze.schema.json",
+  "title": "go-anything/analyze@1: output of analyze --json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "repo", "start_here", "units", "waves", "deps", "skipped"],
+  "properties": {
+    "format": {"const": "go-anything/analyze@1"},
+    "repo": {"type": "string", "minLength": 1},
+    "start_here": {"type": "string"},
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "lang", "module_kind", "lines", "readiness", "wave", "bridged", "exports", "kept", "risks", "depends_on", "external", "error"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "lang": {"enum": ["js", "py", "php", "rb", "java", "kt", "cs", "c", "cpp", "rs"]},
+          "module_kind": {"type": "string"},
+          "lines": {"type": "integer", "minimum": 0},
+          "readiness": {"type": "number", "minimum": 0},
+          "wave": {"type": "integer", "minimum": 0},
+          "bridged": {"type": "boolean"},
+          "exports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "go_name", "params", "throws"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "go_name": {"type": "string", "minLength": 1},
+                "params": {"type": "integer", "minimum": 0},
+                "throws": {"type": "integer", "minimum": 0}
+              }
+            }
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "reason"],
+              "properties": {"name": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}
+            }
+          },
+          "risks": {"type": "array", "items": {"type": "string"}},
+          "depends_on": {"type": "array", "items": {"type": "string"}},
+          "external": {"type": "array", "items": {"type": "string"}},
+          "error": {"type": "string"}
+        }
+      }
+    },
+    "waves": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+    "deps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "registry", "fit", "go", "used_by"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "registry": {"enum": ["npm", "pypi"]},
+          "fit": {"enum": ["full", "partial", "none"]},
+          "go": {"type": "string"},
+          "used_by": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lang", "reason", "files"],
+        "properties": {"lang": {"type": "string"}, "reason": {"type": "string"}, "files": {"type": "integer", "minimum": 0}}
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.10)
+project(text_fixture CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(text_test test.cpp text.cpp)
+add_executable(probe EXCLUDE_FROM_ALL probe.cpp text.cpp)

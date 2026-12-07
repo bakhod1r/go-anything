@@ -1,0 +1,356 @@
+// Package index is a Go port of the exports of change-case 5.4.4 (dist/index.js).
+package index
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"unicode"
+
+	"goanything.local/repo/internal/garuntime"
+)
+
+var (
+	reLowerUpper = regexp.MustCompile(`([\p{Ll}\d])(\p{Lu})`)
+	reUpperUpper = regexp.MustCompile(`(\p{Lu})([\p{Lu}][\p{Ll}])`)
+	reSepNumber  = regexp.MustCompile(`(\d)\p{Ll}|(\p{L})\d`)
+	reStrip      = regexp.MustCompile(`[^\p{L}\d]+`)
+)
+
+// opts is the subset of the Options object the port understands.
+type opts struct {
+	delim          *string // nil: the function's default
+	prefix, suffix string
+	locale         Locale
+	sepNumbers     bool
+	merge          bool
+}
+
+// Locale is false (plain case mapping), "tr"/"az" (Turkish rules) or anything else (default).
+type Locale int
+
+const (
+	localeDefault Locale = iota
+	localePlain
+	localeTurkish
+)
+
+func typeErr(format string, a ...any) error {
+	return garuntime.Errorf("TypeError", format, a...)
+}
+
+func truthy(v garuntime.Value) bool {
+	switch x := v.(type) {
+	case nil, garuntime.Undefined:
+		return false
+	case bool:
+		return x
+	case string:
+		return x != ""
+	case garuntime.Int:
+		return x != 0
+	case float64:
+		return x != 0 && x == x
+	}
+	return true
+}
+
+func jsString(v garuntime.Value) (string, bool) {
+	switch x := v.(type) {
+	case string:
+		return x, true
+	case bool:
+		return fmt.Sprint(x), true
+	case garuntime.Int:
+		return fmt.Sprint(int64(x)), true
+	case float64:
+		return fmt.Sprint(x), true
+	}
+	return "", false
+}
+
+// parseOpts reads options the way splitPrefixSuffix does: it dereferences them directly.
+func parseOpts(v garuntime.Value) (opts, error) {
+	var o opts
+	switch x := v.(type) {
+	case nil:
+		return o, typeErr("Cannot read properties of null (reading 'split')")
+	case string:
+		return o, typeErr("String.prototype.split called on null or undefined")
+	case *garuntime.Map:
+		get := func(k string) garuntime.Value { r, _ := x.Get(k); return r }
+		if s := get("split"); s != nil && s != (garuntime.Undefined{}) {
+			return o, typeErr("splitFn is not a function")
+		}
+		o.sepNumbers = truthy(get("separateNumbers"))
+		o.merge = truthy(get("mergeAmbiguousCharacters"))
+		if d := get("delimiter"); d != nil && d != (garuntime.Undefined{}) {
+			s, _ := jsString(d)
+			o.delim = &s
+		}
+		for k, dst := range map[string]*string{"prefixCharacters": &o.prefix, "suffixCharacters": &o.suffix} {
+			if s, ok := get(k).(string); ok {
+				*dst = s
+			}
+		}
+		switch l := get("locale").(type) {
+		case bool:
+			if !l {
+				o.locale = localePlain
+			}
+		case string:
+			if l == "tr" || l == "az" {
+				o.locale = localeTurkish
+			}
+		}
+	}
+	return o, nil
+}
+
+// withDelimiter mimics {delimiter: d, ...options}.
+func withDelimiter(d string, options garuntime.Value) garuntime.Value {
+	m := &garuntime.Map{}
+	m.Set("delimiter", d)
+	if src, ok := options.(*garuntime.Map); ok {
+		for _, e := range src.Entries {
+			m.Set(e.Key, e.Value)
+		}
+	}
+	return m
+}
+
+func isJSSpace(r rune) bool {
+	switch {
+	case r >= 0x09 && r <= 0x0d, r == ' ', r == 0xa0, r == 0x1680, r >= 0x2000 && r <= 0x200a:
+		return true
+	}
+	return r == 0x2028 || r == 0x2029 || r == 0x202f || r == 0x205f || r == 0x3000 || r == 0xfeff
+}
+
+func splitWords(value string) []string {
+	s := strings.TrimFunc(value, isJSSpace)
+	s = reLowerUpper.ReplaceAllString(s, "${1}\x00${2}")
+	s = reUpperUpper.ReplaceAllString(s, "${1}\x00${2}")
+	s = reStrip.ReplaceAllString(s, "\x00")
+	s = strings.Trim(s, "\x00")
+	if s == "" {
+		return []string{}
+	}
+	return strings.Split(s, "\x00")
+}
+
+func splitSepNumbers(value string) []string {
+	words := splitWords(value)
+	for i := 0; i < len(words); i++ {
+		m := reSepNumber.FindStringSubmatchIndex(words[i])
+		if m == nil {
+			continue
+		}
+		off := m[5]
+		if m[2] >= 0 {
+			off = m[3]
+		}
+		w := words[i]
+		words = append(words[:i], append([]string{w[:off], w[off:]}, words[i+1:]...)...)
+	}
+	return words
+}
+
+func (o opts) lower(s string) string {
+	switch o.locale {
+	case localeTurkish:
+		return finalSigma(strings.ToLowerSpecial(unicode.TurkishCase, s), s)
+	}
+	s = strings.ReplaceAll(s, "İ", "i̇") // JS lower-cases U+0130 to i plus a combining dot
+	return finalSigma(strings.ToLower(s), s)
+}
+
+// finalSigma applies the Final_Sigma rule that JavaScript's toLowerCase has and Go's does not.
+func finalSigma(lowered, orig string) string {
+	if !strings.ContainsRune(orig, 'Σ') {
+		return lowered
+	}
+	src, out := []rune(orig), []rune(lowered)
+	if len(src) != len(out) {
+		return lowered
+	}
+	cased := func(r rune) bool {
+		return unicode.IsLetter(r) && (unicode.IsUpper(r) || unicode.IsLower(r) || unicode.IsTitle(r))
+	}
+	for i, r := range src {
+		if r == 'Σ' && i > 0 && cased(src[i-1]) && (i+1 == len(src) || !cased(src[i+1])) {
+			out[i] = 'ς'
+		}
+	}
+	return string(out)
+}
+
+func (o opts) upper(s string) string {
+	switch o.locale {
+	case localeTurkish:
+		return strings.ToUpperSpecial(unicode.TurkishCase, strings.ReplaceAll(s, "ß", "SS"))
+	}
+	return strings.ToUpper(strings.ReplaceAll(s, "ß", "SS"))
+}
+
+// capital upper-cases the first UTF-16 unit and lower-cases the rest; an astral first character is left alone.
+func (o opts) capital(w string) string {
+	r := []rune(w)
+	if r[0] > 0xffff {
+		return string(r[0]) + o.lower(string(r[1:]))
+	}
+	return o.upper(string(r[0])) + o.lower(string(r[1:]))
+}
+
+func (o opts) pascal(w string, i int) string {
+	r := []rune(w)
+	if i > 0 && r[0] >= '0' && r[0] <= '9' {
+		return "_" + string(r[0]) + o.lower(string(r[1:]))
+	}
+	return o.capital(w)
+}
+
+// prep is splitPrefixSuffix.
+func prep(input, options garuntime.Value) (prefix string, words []string, suffix string, o opts, err error) {
+	if o, err = parseOpts(options); err != nil {
+		return
+	}
+	s, ok := input.(string)
+	if !ok {
+		err = typeErr("input.charAt is not a function")
+		return
+	}
+	r := []rune(s)
+	a, b := 0, len(r)
+	for a < b && strings.ContainsRune(o.prefix, r[a]) {
+		a++
+	}
+	for b > a && strings.ContainsRune(o.suffix, r[b-1]) {
+		b--
+	}
+	sub := string(r[a:b])
+	if o.sepNumbers {
+		words = splitSepNumbers(sub)
+	} else {
+		words = splitWords(sub)
+	}
+	return string(r[:a]), words, string(r[b:]), o, nil
+}
+
+func (o opts) join(words []string, def string, f func(string, int) string) string {
+	d := def
+	if o.delim != nil {
+		d = *o.delim
+	}
+	out := make([]string, len(words))
+	for i, w := range words {
+		out[i] = f(w, i)
+	}
+	return strings.Join(out, d)
+}
+
+// undefinedOptions is what a missing argument becomes inside splitPrefixSuffix (options = {}).
+func undefinedOptions(v garuntime.Value) garuntime.Value {
+	if _, ok := v.(garuntime.Undefined); ok {
+		return &garuntime.Map{}
+	}
+	return v
+}
+
+func Split(value garuntime.Value) (garuntime.Value, error) {
+	s, ok := value.(string)
+	if !ok {
+		return nil, typeErr("value.trim is not a function")
+	}
+	return toValues(splitWords(s)), nil
+}
+
+func SplitSeparateNumbers(value garuntime.Value) (garuntime.Value, error) {
+	s, ok := value.(string)
+	if !ok {
+		return nil, typeErr("value.trim is not a function")
+	}
+	return toValues(splitSepNumbers(s)), nil
+}
+
+func toValues(ws []string) []garuntime.Value {
+	out := make([]garuntime.Value, len(ws))
+	for i, w := range ws {
+		out[i] = w
+	}
+	return out
+}
+
+func convert(input, options garuntime.Value, def string, f func(o opts, w string, i int) string) (garuntime.Value, error) {
+	p, words, s, o, err := prep(input, undefinedOptions(options))
+	if err != nil {
+		return nil, err
+	}
+	return p + o.join(words, def, func(w string, i int) string { return f(o, w, i) }) + s, nil
+}
+
+func NoCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, " ", func(o opts, w string, _ int) string { return o.lower(w) })
+}
+
+func CamelCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, "", func(o opts, w string, i int) string {
+		switch {
+		case i == 0:
+			return o.lower(w)
+		case o.merge:
+			return o.capital(w)
+		}
+		return o.pascal(w, i)
+	})
+}
+
+func PascalCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, "", func(o opts, w string, i int) string {
+		if o.merge {
+			return o.capital(w)
+		}
+		return o.pascal(w, i)
+	})
+}
+
+func PascalSnakeCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return CapitalCase(input, withDelimiter("_", options))
+}
+
+func CapitalCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, " ", func(o opts, w string, _ int) string { return o.capital(w) })
+}
+
+func ConstantCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, "_", func(o opts, w string, _ int) string { return o.upper(w) })
+}
+
+func DotCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return NoCase(input, withDelimiter(".", options))
+}
+
+func KebabCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return NoCase(input, withDelimiter("-", options))
+}
+
+func PathCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return NoCase(input, withDelimiter("/", options))
+}
+
+func SentenceCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return convert(input, options, " ", func(o opts, w string, i int) string {
+		if i == 0 {
+			return o.capital(w)
+		}
+		return o.lower(w)
+	})
+}
+
+func SnakeCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return NoCase(input, withDelimiter("_", options))
+}
+
+func TrainCase(input, options garuntime.Value) (garuntime.Value, error) {
+	return CapitalCase(input, withDelimiter("-", options))
+}

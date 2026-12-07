@@ -1,0 +1,2 @@
+{"v":1,"ts":"2026-01-02T03:04:05Z","cmd":"gate","unit":"slug","pass":true,"detail":"all checks passed","port_sha":"ab12","cases_hash":"cd34","tool_version":"9.9.9"}
+{"v":1,"ts":"2026-01-02T03:04:05Z","cmd":"diff","unit":"slug","pass":false,"detail":"3 groups","tool_version":"9.9.9"}

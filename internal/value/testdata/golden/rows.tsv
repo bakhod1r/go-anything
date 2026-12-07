@@ -1,0 +1,38 @@
+null	null
+true	true
+false	false
+string	"héllo \"q\" \n"
+empty string	""
+control char	"a\u0001b"
+int	42
+negative int	-7
+int64 max	9223372036854775807
+int64 min	-9223372036854775808
+wide positive	{"$t":"int","v":"9223372036854775808"}
+wide negative	{"$t":"int","v":"-9223372036854775809"}
+float	0.5
+float whole	3.0
+float negative	-1.5
+float zero	0.0
+float big	1e+21
+float small	1.5e-09
+float 2^53	9007199254740992.0
+nan	{"$t":"nan"}
+inf	{"$t":"inf"}
+-inf	{"$t":"-inf"}
+-0	{"$t":"-0"}
+undefined	{"$t":"undefined"}
+bigint	{"$t":"bigint","v":"-123456789012345678901234567890"}
+bytes	{"$t":"bytes","b64":"aGn/"}
+empty bytes	{"$t":"bytes","b64":""}
+date	{"$t":"date","v":"2026-01-01T00:00:00.000000005Z"}
+map	{"$t":"map","entries":[[1,"a"],[null,true]]}
+ordered set	{"$t":"set","items":[2,1],"ordered":true}
+unordered set sorted	{"$t":"set","items":[1,10,2],"ordered":false}
+tuple	{"$t":"tuple","items":[1,"x"]}
+list	[1,[],null]
+object keeps order	{"b":1,"a":2}
+empty object	{}
+object with $t key	{"$t":"object","entries":[["$t","nan"],["x",1]]}
+instance	{"$t":"instance","class":"Foo","fields":{"n":1}}
+nested	{"items":[{"k":1.25}]}

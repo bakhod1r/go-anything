@@ -1,0 +1,171 @@
+// Package index is a Go port of the export of ms 2.1.3 (index.js): ms(val, options) parses a duration
+// string into milliseconds or formats a number of milliseconds as text.
+package index
+
+import (
+	"encoding/json"
+	"math"
+	"regexp"
+	"strconv"
+	"strings"
+	"unicode/utf16"
+
+	"goanything.local/ms/internal/garuntime"
+)
+
+const (
+	sec  = 1000.0
+	min  = sec * 60
+	hour = min * 60
+	day  = hour * 24
+	week = day * 7
+	year = day * 365.25
+)
+
+var pattern = regexp.MustCompile(`(?i)^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$`)
+
+// Ms ports the module's exported function.
+func Ms(val garuntime.Value, options garuntime.Value) (garuntime.Value, error) {
+	switch v := val.(type) {
+	case string:
+		if len(v) > 0 {
+			return parse(v), nil
+		}
+	case garuntime.Int:
+		return format(float64(v), options), nil
+	case float64:
+		if !math.IsNaN(v) && !math.IsInf(v, 0) {
+			return format(v, options), nil
+		}
+	}
+	text, _ := json.Marshal(jsonable(val))
+	return nil, garuntime.Errorf("Error", "val is not a non-empty string or a valid number. val=%s", text)
+}
+
+func jsonable(v garuntime.Value) any {
+	switch x := v.(type) {
+	case garuntime.Int:
+		return int64(x)
+	case nil, bool, string, float64:
+		return x
+	}
+	return nil
+}
+
+// number returns a JavaScript number as the value model holds it: whole numbers are integers.
+func number(f float64) garuntime.Value {
+	if f == math.Trunc(f) && math.Abs(f) < 1<<53 {
+		return garuntime.Int(int64(f))
+	}
+	return f
+}
+
+func parse(str string) garuntime.Value {
+	if len(utf16.Encode([]rune(str))) > 100 {
+		return garuntime.Undefined{}
+	}
+	m := pattern.FindStringSubmatch(str)
+	if m == nil {
+		return garuntime.Undefined{}
+	}
+	n, err := strconv.ParseFloat(m[1], 64)
+	if err != nil {
+		return garuntime.Undefined{}
+	}
+	unit := strings.ToLower(m[2])
+	if unit == "" {
+		unit = "ms"
+	}
+	switch unit {
+	case "years", "year", "yrs", "yr", "y":
+		return number(n * year)
+	case "weeks", "week", "w":
+		return number(n * week)
+	case "days", "day", "d":
+		return number(n * day)
+	case "hours", "hour", "hrs", "hr", "h":
+		return number(n * hour)
+	case "minutes", "minute", "mins", "min", "m":
+		return number(n * min)
+	case "seconds", "second", "secs", "sec", "s":
+		return number(n * sec)
+	}
+	return number(n) // milliseconds
+}
+
+func truthy(v garuntime.Value) bool {
+	switch x := v.(type) {
+	case nil, garuntime.Undefined:
+		return false
+	case bool:
+		return x
+	case string:
+		return x != ""
+	case garuntime.Int:
+		return x != 0
+	case float64:
+		return x != 0 && !math.IsNaN(x)
+	}
+	return true
+}
+
+func long(options garuntime.Value) bool {
+	if !truthy(options) {
+		return false
+	}
+	if m, ok := options.(*garuntime.Map); ok {
+		v, _ := m.Get("long")
+		return truthy(v)
+	}
+	return false
+}
+
+// round is Math.round: halves go up.
+func round(f float64) float64 { return math.Floor(f + 0.5) }
+
+// text is a JavaScript number printed as a string.
+func text(f float64) string {
+	if f == 0 {
+		return "0"
+	}
+	if f == math.Trunc(f) && math.Abs(f) < 1e21 {
+		return strconv.FormatFloat(f, 'f', -1, 64)
+	}
+	return strconv.FormatFloat(f, 'g', -1, 64)
+}
+
+func format(ms float64, options garuntime.Value) garuntime.Value {
+	abs := math.Abs(ms)
+	if long(options) {
+		switch {
+		case abs >= day:
+			return plural(ms, abs, day, "day")
+		case abs >= hour:
+			return plural(ms, abs, hour, "hour")
+		case abs >= min:
+			return plural(ms, abs, min, "minute")
+		case abs >= sec:
+			return plural(ms, abs, sec, "second")
+		}
+		return text(ms) + " ms"
+	}
+	switch {
+	case abs >= day:
+		return text(round(ms/day)) + "d"
+	case abs >= hour:
+		return text(round(ms/hour)) + "h"
+	case abs >= min:
+		return text(round(ms/min)) + "m"
+	case abs >= sec:
+		return text(round(ms/sec)) + "s"
+	}
+	return text(ms) + "ms"
+}
+
+func plural(ms, abs, n float64, name string) string {
+	s := text(round(ms/n)) + " " + name
+	if abs >= n*1.5 {
+		s += "s"
+	}
+	return s
+}

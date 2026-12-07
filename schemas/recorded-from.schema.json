@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bakhod1r/go-anything/schemas/recorded-from.schema.json",
+  "title": "go-anything/recorded-from@1: recorded-from.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "fingerprint", "files", "cases", "cases_hash", "generated", "dropped", "nondeterministic", "tool_version"],
+  "properties": {
+    "format": {"const": "go-anything/recorded-from@1"},
+    "fingerprint": {"type": "string"},
+    "files": {"type": "integer", "minimum": 0},
+    "cases": {"type": "integer", "minimum": 0},
+    "cases_hash": {"type": "string"},
+    "appended": {"type": "integer", "minimum": 0},
+    "appended_hash": {"type": "string"},
+    "generated": {"type": "integer", "minimum": 0},
+    "dropped": {"type": "integer", "minimum": 0},
+    "nondeterministic": {"type": "integer", "minimum": 0},
+    "tool_version": {"type": "string"}
+  }
+}

@@ -1,0 +1,180 @@
+name: go-anything gate
+description: Install the go-anything release binary and run the gate on ported units.
+author: go-anything contributors
+
+inputs:
+  version:
+    description: Release tag to install, for example v0.3.0. Use "latest" for the newest release.
+    default: latest
+  repository:
+    description: GitHub repository that publishes the release archives.
+    default: bakhod1r/go-anything
+  working-directory:
+    description: Directory the commands run in (the repo being ported).
+    default: .
+  units:
+    description: Unit directories to check, one per line, relative to working-directory. Empty means every directory directly under go/.
+    default: ""
+  run-diff:
+    description: Run `go-anything diff` on each unit before the gate ("true" or "false").
+    default: "false"
+  run-report:
+    description: Run `go-anything report` on each unit after the gate ("true" or "false").
+    default: "false"
+  extra-args:
+    description: Extra arguments appended to every `gate` call, split on spaces.
+    default: ""
+  diff-args:
+    description: Extra arguments appended to every `diff` call, split on spaces.
+    default: ""
+  binary-path:
+    description: Use this already built binary and skip the download. Meant for self-tests.
+    default: ""
+  token:
+    description: Token used to resolve "latest" and download release assets.
+    default: ${{ github.token }}
+
+outputs:
+  verdict:
+    description: pass when every unit passed, fail when any unit failed.
+    value: ${{ steps.run.outputs.verdict }}
+  failed-units:
+    description: Space separated list of units whose gate failed.
+    value: ${{ steps.run.outputs.failed-units }}
+  version:
+    description: The go-anything version that ran.
+    value: ${{ steps.install.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install go-anything
+      id: install
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_REPO: ${{ inputs.repository }}
+        INPUT_BINARY: ${{ inputs.binary-path }}
+        GH_TOKEN: ${{ inputs.token }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: |
+        set -euo pipefail
+        bindir="${RUNNER_TEMP}/go-anything-bin"
+        mkdir -p "$bindir"
+        if [ -n "$INPUT_BINARY" ]; then
+          src="$(cd "$(dirname "$INPUT_BINARY")" && pwd)/$(basename "$INPUT_BINARY")"
+          cp "$src" "$bindir/go-anything"
+          chmod +x "$bindir/go-anything"
+          echo "$bindir" >> "$GITHUB_PATH"
+          echo "version=local" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        case "$RUNNER_OS_NAME" in
+          Linux) os=linux; ext=tar.gz ;;
+          macOS) os=darwin; ext=tar.gz ;;
+          Windows) os=windows; ext=zip ;;
+          *) echo "unsupported runner OS: $RUNNER_OS_NAME" >&2; exit 1 ;;
+        esac
+        case "$RUNNER_ARCH_NAME" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "unsupported runner arch: $RUNNER_ARCH_NAME" >&2; exit 1 ;;
+        esac
+
+        tag="$INPUT_VERSION"
+        if [ "$tag" = "latest" ]; then
+          tag="$(gh release view --repo "$INPUT_REPO" --json tagName --jq .tagName)"
+        fi
+        ver="${tag#v}"
+        archive="go-anything_${ver}_${os}_${arch}.${ext}"
+
+        work="$(mktemp -d)"
+        gh release download "$tag" --repo "$INPUT_REPO" --dir "$work" \
+          --pattern "$archive" --pattern checksums.txt
+
+        # Verify the archive against the published checksum list. Fail closed.
+        expected="$(awk -v f="$archive" '$2 == f {print $1}' "$work/checksums.txt")"
+        if [ -z "$expected" ]; then
+          echo "no checksum entry for $archive" >&2
+          exit 1
+        fi
+        if command -v sha256sum >/dev/null 2>&1; then
+          actual="$(sha256sum "$work/$archive" | awk '{print $1}')"
+        else
+          actual="$(shasum -a 256 "$work/$archive" | awk '{print $1}')"
+        fi
+        if [ "$expected" != "$actual" ]; then
+          echo "checksum mismatch for $archive" >&2
+          echo "expected $expected" >&2
+          echo "actual   $actual" >&2
+          exit 1
+        fi
+
+        if [ "$ext" = "zip" ]; then
+          unzip -q -o "$work/$archive" go-anything.exe -d "$bindir"
+        else
+          tar -xzf "$work/$archive" -C "$bindir" go-anything
+        fi
+        echo "$bindir" >> "$GITHUB_PATH"
+        echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+    - name: Run gate
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_UNITS: ${{ inputs.units }}
+        INPUT_DIFF: ${{ inputs.run-diff }}
+        INPUT_REPORT: ${{ inputs.run-report }}
+        INPUT_EXTRA: ${{ inputs.extra-args }}
+        INPUT_DIFF_ARGS: ${{ inputs.diff-args }}
+      run: |
+        set -uo pipefail
+        units=()
+        if [ -n "$INPUT_UNITS" ]; then
+          while IFS= read -r line; do
+            line="${line%$'\r'}"
+            [ -n "$line" ] && units+=("$line")
+          done <<< "$INPUT_UNITS"
+        elif [ -d go ]; then
+          for d in go/*/; do
+            [ -d "$d" ] && units+=("${d%/}")
+          done
+        fi
+        if [ "${#units[@]}" -eq 0 ]; then
+          echo "no units found: set the units input or create directories under go/" >&2
+          echo "verdict=fail" >> "$GITHUB_OUTPUT"
+          echo "failed-units=" >> "$GITHUB_OUTPUT"
+          exit 1
+        fi
+
+        # Word splitting of the extra args is intended.
+        read -r -a gate_extra <<< "$INPUT_EXTRA"
+        read -r -a diff_extra <<< "$INPUT_DIFF_ARGS"
+
+        failed=()
+        for u in "${units[@]}"; do
+          echo "::group::$u"
+          ok=1
+          if [ "$INPUT_DIFF" = "true" ]; then
+            go-anything diff "$u" ${diff_extra[@]+"${diff_extra[@]}"} || ok=0
+          fi
+          go-anything gate "$u" ${gate_extra[@]+"${gate_extra[@]}"} || ok=0
+          if [ "$INPUT_REPORT" = "true" ]; then
+            go-anything report "$u" || echo "::warning::report failed for $u"
+          fi
+          echo "::endgroup::"
+          [ "$ok" -eq 1 ] || failed+=("$u")
+        done
+
+        if [ "${#failed[@]}" -eq 0 ]; then
+          echo "verdict=pass" >> "$GITHUB_OUTPUT"
+          echo "failed-units=" >> "$GITHUB_OUTPUT"
+        else
+          echo "verdict=fail" >> "$GITHUB_OUTPUT"
+          echo "failed-units=${failed[*]}" >> "$GITHUB_OUTPUT"
+          echo "gate failed for: ${failed[*]}" >&2
+          exit 1
+        fi

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "go-anything": { "command": "go-anything", "args": ["mcp"] }
+  }
+}

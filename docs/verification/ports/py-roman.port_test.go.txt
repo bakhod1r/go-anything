@@ -1,0 +1,37 @@
+package roman
+
+import (
+	"testing"
+
+	"goanything.local/repo/internal/garuntime"
+)
+
+func TestRoundTrip(t *testing.T) {
+	for _, c := range []struct {
+		n int64
+		s string
+	}{{1, "I"}, {4, "IV"}, {14, "XIV"}, {1994, "MCMXCIV"}, {4999, "MMMMCMXCIX"}} {
+		got, err := ToRoman(garuntimeInt(c.n))
+		if err != nil || got != c.s {
+			t.Errorf("ToRoman(%d) = %v, %v", c.n, got, err)
+		}
+		back, err := FromRoman(c.s, true)
+		if err != nil || back != garuntimeInt(c.n) {
+			t.Errorf("FromRoman(%q) = %v, %v", c.s, back, err)
+		}
+	}
+}
+
+func TestErrors(t *testing.T) {
+	if _, err := ToRoman(garuntimeInt(5000)); err == nil {
+		t.Error("5000 accepted")
+	}
+	if _, err := FromRoman("IIII", true); err == nil {
+		t.Error("IIII accepted")
+	}
+	if v, _ := FromRoman("n", true); v != garuntimeInt(0) {
+		t.Errorf("n = %v", v)
+	}
+}
+
+func garuntimeInt(n int64) garuntime.Int { return garuntime.Int(n) }

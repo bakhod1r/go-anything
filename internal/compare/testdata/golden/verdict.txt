@@ -1,0 +1,14 @@
+comparison loosened: float tolerance 1e-9, key order ignored, 1 known difference, 2 inputs dropped
+error messages not compared: 3
+733a9c slugify return $ text x2
+  first: return $ (text): expected hello[[-]]world, got hello[[_]]world
+  cases: slugify-0000 slugify-0001
+91aa1c stats return $.items[] value x2
+  first: return $.items[1] (value): expected 2, got 3
+  cases: stats-0003 stats-0004
+f6e431 stats return $.b extra key x1
+  first: return $.b (extra key): expected , got b
+  cases: stats-0006
+f4cc55 stats return $.n kind x1
+  first: return $.n (kind): expected 1.0, got 1
+  cases: stats-0005

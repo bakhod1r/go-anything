@@ -1,0 +1,46 @@
+package index
+
+import (
+	"testing"
+
+	"goanything.local/ms/internal/garuntime"
+)
+
+func TestParse(t *testing.T) {
+	for in, want := range map[string]int64{"1d": 86400000, "10h": 36000000, "2.5 hrs": 9000000, "1 year": 31557600000, "100 MS": 100} {
+		got, err := Ms(in, nil)
+		if err != nil || got != garuntime.Int(want) {
+			t.Errorf("Ms(%q) = %v, %v, want %d", in, got, err, want)
+		}
+	}
+	if got, _ := Ms("abc", nil); got != (garuntime.Undefined{}) {
+		t.Errorf("Ms(abc) = %v, want undefined", got)
+	}
+}
+
+func TestFormat(t *testing.T) {
+	long := &garuntime.Map{}
+	long.Set("long", true)
+	tests := []struct {
+		in   garuntime.Value
+		opt  garuntime.Value
+		want string
+	}{
+		{garuntime.Int(60000), nil, "1m"}, {garuntime.Int(60000), long, "1 minute"}, {garuntime.Int(2000), nil, "2s"},
+		{garuntime.Int(7200000), long, "2 hours"}, {garuntime.Int(-3), long, "-3 ms"}, {garuntime.Int(500), nil, "500ms"},
+	}
+	for _, tc := range tests {
+		got, err := Ms(tc.in, tc.opt)
+		if err != nil || got != tc.want {
+			t.Errorf("Ms(%v) = %v, %v, want %q", tc.in, got, err, tc.want)
+		}
+	}
+}
+
+func TestErrors(t *testing.T) {
+	for _, in := range []garuntime.Value{"", nil, true} {
+		if _, err := Ms(in, nil); err == nil {
+			t.Errorf("Ms(%v) did not fail", in)
+		}
+	}
+}

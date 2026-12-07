@@ -1,0 +1,56 @@
+{
+  "format": "go-anything/manifest@1",
+  "repo": "../..",
+  "unit": "src/slug.ts",
+  "lang": "js",
+  "module_kind": "esm",
+  "package": "slug",
+  "end_state": "replace",
+  "build": {
+    "cmd": "",
+    "classpath": [],
+    "sources": [],
+    "cflags": [],
+    "project": ""
+  },
+  "exports": [
+    {
+      "name": "slugify",
+      "go_name": "Slugify",
+      "owner": "",
+      "file": "src/slug.ts",
+      "line": 3,
+      "params": [
+        {
+          "name": "s",
+          "hint": "string",
+          "native": "string",
+          "optional": false,
+          "default": null,
+          "out": false
+        }
+      ],
+      "returns_hint": "string",
+      "throws": [
+        {
+          "type": "TypeError",
+          "line": 9
+        }
+      ],
+      "mutates": [],
+      "prints": false,
+      "async": false
+    }
+  ],
+  "kept": [
+    {
+      "name": "onTick",
+      "reason": "takes a callback"
+    }
+  ],
+  "messages": false,
+  "float_tolerance": null,
+  "ignore_key_order": false,
+  "pin_clock": false,
+  "tool_version": "0.1.0"
+}

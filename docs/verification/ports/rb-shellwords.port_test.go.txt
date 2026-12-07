@@ -1,0 +1,34 @@
+package shellwords
+
+import (
+	"reflect"
+	"testing"
+
+	"goanything.local/shellwords-0.3.0/internal/garuntime"
+)
+
+func TestSplit(t *testing.T) {
+	got, err := ShellwordsShellsplit(`here are "two words" and 'single q' x\ y`)
+	want := []garuntime.Value{"here", "are", "two words", "and", "single q", "x y"}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, %v", got, err)
+	}
+	if _, err := ShellwordsShellsplit(`"open`); err == nil {
+		t.Fatal("unmatched quote accepted")
+	}
+}
+
+func TestEscapeJoin(t *testing.T) {
+	v := garuntime.Value("a b'c")
+	got, _ := ShellwordsShellescape(&v)
+	if got != `a\ b\'c` {
+		t.Fatalf("got %v", got)
+	}
+	j, _ := ShellwordsShelljoin([]garuntime.Value{"a b", "c"})
+	if j != `a\ b c` {
+		t.Fatalf("got %v", j)
+	}
+	if _, err := ShellwordsShelljoin("x"); err == nil {
+		t.Fatal("string accepted")
+	}
+}

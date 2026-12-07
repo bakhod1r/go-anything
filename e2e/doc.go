@@ -1,0 +1,3 @@
+// Package e2e holds the end-to-end tests that run the real language runtimes.
+// They are built only with the e2e tag: go test -tags e2e ./e2e/...
+package e2e

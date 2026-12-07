@@ -1,0 +1,99 @@
+# go-anything
+
+> Port code to Go piece by piece. Each piece is checked against what the original actually did.
+> One static Go binary. No telemetry. MIT licensed. JavaScript, TypeScript, Python, Ruby, Java, C, C++ and Rust work today; PHP, Kotlin and C# are written but unverified.
+
+## Install
+
+    go install github.com/bakhod1r/go-anything/cmd/go-anything@latest
+    go-anything doctor
+    go-anything setup
+
+`doctor` lists missing runtimes with a fix for each. `setup` installs the skill and the MCP entry for
+Claude Code, Codex, Cursor, Gemini CLI and OpenCode (`--dry-run` shows the changes, `--remove` undoes them).
+
+## Commands
+
+Global flags: `--json`, `--lang js|py|php|rb|java|kt|cs|c|cpp|rs`, `-q`, `--verbose`, `--log-json`.
+Exit codes: 0 ok, 1 verdict failed, 2 usage error or not built yet, 3 environment missing.
+
+- `version`, `help`: print the version, list the commands.
+- `doctor`: check runtimes, gofmt, staticcheck and the agent setup, with a fix for each gap.
+- `log <repo>`: print events from go/audit.jsonl.
+- `analyze <repo> [-o plan.md]`: rank units, readiness, risks and waves. `--json` for machines.
+- `bridge <repo> <unit> --end-state replace|bindings|scaffold`: create the Go package for one unit.
+- `refresh <unit-dir>`: regenerate generated files after the original's signatures changed.
+- `build <unit-dir>`: build the package and its worker.
+- `map <repo>`: units, cases, last diff, staleness.
+- `record <unit-dir>`: record the original. Flags: `--inputs f.jsonl`, `--from-tests -- <test command>`,
+  `--messages`, `--float-tolerance`, `--ignore-key-order`, `--pin-clock`, `--max-cases`, `--allow-dropped`.
+  Recording runs the original code.
+- `diff <unit-dir>`: replay every case against the port; mismatches come grouped. `--redact`.
+- `gate <unit-dir>`: the definition of done, 16 checks. Loosening flags exist and are the user's call.
+- `selftest`: plant wrong ports and check that diff and gate refuse each.
+- `rules <repo> [--add "rule"]`: corrected behavior that every later port keeps.
+- `enable <unit-dir>`, `disable <unit-dir>`: switch the original's callers to Go with one marked block,
+  and back byte for byte. `enable` refuses without a passing gate.
+- `bench <unit-dir>`: original against Go on the recorded calls, bridge included, with a verdict.
+- `report <unit-dir>`: write report/REPORT.md and report/card.svg.
+- `profile <repo> -- <workload>`: hot functions with calls, self and total time, and advice.
+- `go [repo] -- <workload>`: profile, bridge the hottest unit, record, hand the port to an agent
+  (`--agent "<command>" --rounds N`, or stop at stage `port` with TASK.md), diff, gate, bench, enable.
+- `fuzz <unit-dir> [--rounds n] [--seed n] [--save]`: fresh seeded inputs through both sides.
+- `setup [--remove] [--dry-run] [--agent list]`: install or remove the skill and MCP entries.
+- `mcp [--write]`: MCP server over stdio. Read-only unless `--write` is given.
+- `app record|front-door|wire|replay|drift|lift`, `obligations [--evidence] [--check]`, `obligations attest|waive <repo> <id> --reason`: whole CLI or HTTP server ports and what the original offers (see docs/whole-apps.md). attest and waive are the user's decision; never run them, and MCP has no tool for them.
+
+## Workflow
+
+1. `profile` the slow command; skip when the user names the unit.
+2. `analyze`, show the plan, stop for approval and the end state.
+3. `bridge`, `build`, `record` one unit (`--inputs`, `--from-tests`).
+4. Read `rules` and the language notes, write `port.go` and `port_test.go`; `refresh` after signature changes.
+5. `diff` to N/N. Fix the port, never the recording.
+6. `gate`. `fuzz --save`. `bench`.
+7. `enable` only when the user says yes. `report`, then wait.
+
+Or: `go-anything go -- <slow command>` and follow TASK.md.
+
+## Agent rules
+
+- Never edit cases.jsonl or recorded-from.json to make a port pass.
+- Never loosen a verdict. When a difference looks intended, quote the loosening line and let the user decide.
+- Recording runs the original, which can have side effects. Say so first.
+- Enabling edits the original file. Ask first.
+- The MCP server refuses tools that write unless started with `--write`, and it has no tool that
+  loosens a verdict, attests or waives anything.
+
+## Limits
+
+- Languages built: JavaScript, TypeScript, Python, Ruby, Java, C, C++, Rust. PHP, Kotlin and C# are built but unverified (no runtime or compiler for them was available). The rest are planned.
+- C and C++: enable needs cgo and a C compiler (for the generated port only); the mode is fixed at build time; crashing inputs are dropped; a struct pointer or writable buffer is kept.
+- Java, Kotlin and C#: `record --build "<cmd>"` compiles the project first; integer widths matter (`int` is int32); no profile and no `--from-tests` yet; the shim under go/<unit>/bindings must be on your build path.
+- Calls into a port cross a process boundary (tens of microseconds each), so very cheap
+  functions are not worth porting alone; `profile` says so.
+- Nondeterministic cases (time, random) are dropped and counted unless pinned with `--pin-clock`
+  (random numbers can only be pinned for Node.js originals).
+- Exports that take callbacks, or that the tool cannot call or record, are kept in the original, with a reason.
+- Go's regexp has no lookaround or backreferences.
+- `--from-tests` does not capture Python or Ruby calls with keyword arguments or JavaScript `export { a }` lists.
+- PHP cannot be profiled yet, and Ruby originals cannot be pinned with `--pin-clock`.
+
+## Languages
+
+| Language | Runner | Bridge | Status |
+|---|---|---|---|
+| JavaScript | node (22.18+) | subprocess shim | verified (ms 2.1.3, change-case 5.4.4, 2026-12-07) |
+| TypeScript | node (22.18+) | subprocess shim | tested |
+| Python 3.9+ | python3 | subprocess shim | verified (roman 5.1, 2026-12-07) |
+| Ruby 3.1+ | ruby | subprocess shim | verified (shellwords 0.3.0, 2026-12-07) |
+| PHP 8.1+ | php | subprocess shim (renames the exports) | written, never run |
+| Java 17+ | JDK | subprocess shim (method-entry guards) | tested |
+| Kotlin, C# (.NET 8) | kotlinc + JVM, dotnet | subprocess shim | written, never run |
+| C (C11), C++ (C++17) | cc, c++ | cgo c-archive linked into the original's own build | tested |
+| Rust (stable) | cargo | cgo c-archive linked from a `build.rs` block, or `--bridge subprocess` | tested |
+
+## Docs
+
+docs/reference.md (commands, flags, formats), docs/porting.md (the agent workflow), docs/languages.md,
+docs/pitfalls.md, docs/how-it-works.md, docs/install.md, docs/privacy.md, docs/faq.md, docs/STATUS.md.

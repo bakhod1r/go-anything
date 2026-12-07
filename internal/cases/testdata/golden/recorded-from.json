@@ -1,0 +1,11 @@
+{
+  "format": "go-anything/recorded-from@1",
+  "fingerprint": "9c1185a5c5e9fc54",
+  "files": 3,
+  "cases": 212,
+  "cases_hash": "e3b0c44298fc1c14",
+  "generated": 256,
+  "dropped": 1,
+  "nondeterministic": 2,
+  "tool_version": "0.1.0"
+}

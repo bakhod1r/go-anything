@@ -1,0 +1,222 @@
+package shellwords_flat
+
+import (
+	"math"
+	"math/big"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"goanything.local/swflat/internal/garuntime"
+)
+
+var (
+	unsafeChars = regexp.MustCompile(`[^A-Za-z0-9_\-.,:+/@\n]`)
+	dqEscape    = regexp.MustCompile("\\\\(?:([$`\"\\\\])|\\n)")
+	escChar     = regexp.MustCompile(`(?s)\\(.)`)
+	hexEscape   = regexp.MustCompile(`\\x[0-9a-f]{2}`)
+)
+
+func noMethod(name string, v garuntime.Value) error {
+	return garuntime.Errorf("NoMethodError", "undefined method '%s' for a %T", name, v)
+}
+
+func isSpace(r rune) bool {
+	return r == ' ' || (r >= '\t' && r <= '\r')
+}
+
+// token matches one alternative of the scan regexp at r[p:] (a literal quote or backslash starts the
+// sq, dq and esc alternatives). It returns the kind (w, s, d, e or g for garbage), its text and the end.
+func token(r []rune, p int) (kind byte, text string, end int) {
+	c, n := r[p], len(r)
+	skip := func(from int, stop func(rune) bool) int {
+		for from < n && r[from] != 0 && !stop(r[from]) {
+			from++
+		}
+		return from
+	}
+	switch c {
+	case '\'':
+		if e := skip(p+1, func(x rune) bool { return x == '\'' }); e < n && r[e] == '\'' {
+			return 's', string(r[p+1 : e]), e + 1
+		}
+	case '"':
+		e := p + 1
+		for e < n && r[e] != 0 && r[e] != '"' {
+			if r[e] == '\\' {
+				if e+1 >= n || r[e+1] == 0 {
+					break
+				}
+				e++
+			}
+			e++
+		}
+		if e < n && r[e] == '"' {
+			return 'd', string(r[p+1 : e]), e + 1
+		}
+	case '\\':
+		e := p + 1
+		if e < n && r[e] != 0 {
+			e++
+		}
+		return 'e', string(r[p:e]), e
+	default:
+		if c != 0 && !isSpace(c) {
+			e := skip(p, func(x rune) bool { return isSpace(x) || x == '\\' || x == '\'' || x == '"' })
+			return 'w', string(r[p:e]), e
+		}
+	}
+	return 'g', string(c), p + 1
+}
+
+// Shellsplit ports shellsplit. Go's regexp has no \G or atomic groups, so the scan is done by hand.
+func Shellsplit(line garuntime.Value) (garuntime.Value, error) {
+	s, ok := line.(string)
+	if !ok {
+		return nil, noMethod("scan", line)
+	}
+	r, words, field := []rune(s), []garuntime.Value{}, (*string)(nil)
+	for pos := 0; ; {
+		p := pos
+		for p < len(r) && isSpace(r[p]) {
+			p++
+		}
+		if p >= len(r) {
+			break
+		}
+		kind, text, end := token(r, p)
+		sep := end >= len(r) || isSpace(r[end])
+		if end < len(r) && sep {
+			end++
+		}
+		if kind == 'g' {
+			why := "Unmatched quote"
+			if text == "\x00" {
+				why = "Nul character"
+			}
+			if pos > 0 {
+				return nil, garuntime.Errorf("ArgumentError", "%s at %d: ...%s", why, pos, string(r[pos:end]))
+			}
+			return nil, garuntime.Errorf("ArgumentError", "%s at %d: %s", why, pos, string(r[pos:end]))
+		}
+		continuation := kind == 'e' && text == "\\\n"
+		if kind == 'd' {
+			text = dqEscape.ReplaceAllString(text, "$1")
+		} else if kind == 'e' {
+			text = escChar.ReplaceAllString(text, "$1")
+		}
+		if !continuation {
+			f := ""
+			if field != nil {
+				f = *field
+			}
+			f += text
+			field = &f
+		}
+		if sep && field != nil {
+			words, field = append(words, *field), nil
+		}
+		pos = end
+	}
+	return words, nil
+}
+
+func inspect(v garuntime.Value) string {
+	var parts []string
+	switch x := v.(type) {
+	case nil:
+		return "nil"
+	case string:
+		return rubyQuote(x)
+	case []garuntime.Value:
+		for _, e := range x {
+			parts = append(parts, inspect(e))
+		}
+		return "[" + strings.Join(parts, ", ") + "]"
+	case *garuntime.Map:
+		for _, e := range x.Entries {
+			parts = append(parts, rubyQuote(e.Key)+" => "+inspect(e.Value))
+		}
+		return "{" + strings.Join(parts, ", ") + "}"
+	}
+	return toS(v)
+}
+
+func rubyQuote(s string) string {
+	q := strconv.Quote(s)
+	for _, p := range []string{"#{", "#$", "#@"} {
+		q = strings.ReplaceAll(q, p, `\`+p)
+	}
+	return hexEscape.ReplaceAllStringFunc(q, strings.ToUpper)
+}
+
+func toS(v garuntime.Value) string {
+	switch x := v.(type) {
+	case nil:
+		return ""
+	case string:
+		return x
+	case bool:
+		return strconv.FormatBool(x)
+	case garuntime.Int:
+		return strconv.FormatInt(int64(x), 10)
+	case *big.Int:
+		return x.String()
+	case float64:
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return strings.NewReplacer("+Inf", "Infinity", "-Inf", "-Infinity").Replace(strconv.FormatFloat(x, 'g', -1, 64))
+		}
+		f, fmtc := strconv.FormatFloat(x, 'f', -1, 64), byte('f')
+		if a := math.Abs(x); a != 0 && (a >= 1e16 || a < 1e-4) {
+			f, fmtc = strconv.FormatFloat(x, 'e', -1, 64), 'e'
+		}
+		m, e, _ := strings.Cut(f, "e")
+		if !strings.Contains(m, ".") {
+			m += ".0"
+		}
+		if fmtc == 'e' {
+			m += "e" + e
+		}
+		return m
+	}
+	return inspect(v)
+}
+
+func Shellescape(str *garuntime.Value) (garuntime.Value, error) {
+	return escape(*str)
+}
+
+func escape(v garuntime.Value) (garuntime.Value, error) {
+	s := toS(v)
+	if s == "" {
+		return "''", nil
+	}
+	if strings.ContainsRune(s, 0) {
+		return nil, garuntime.Errorf("ArgumentError", "NUL character")
+	}
+	s = unsafeChars.ReplaceAllString(s, `\$0`)
+	return strings.ReplaceAll(s, "\n", "'\n'"), nil
+}
+
+func Shelljoin(array garuntime.Value) (garuntime.Value, error) {
+	var items []garuntime.Value
+	switch x := array.(type) {
+	case []garuntime.Value:
+		items = x
+	case *garuntime.Map:
+		for _, e := range x.Entries {
+			items = append(items, []garuntime.Value{e.Key, e.Value})
+		}
+	default:
+		return nil, noMethod("map", array)
+	}
+	parts := make([]string, len(items))
+	for i, it := range items {
+		e, err := escape(it)
+		if err != nil {
+			return nil, err
+		}
+		parts[i] = e.(string)
+	}
+	return strings.Join(parts, " "), nil
+}

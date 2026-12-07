@@ -1,0 +1,7 @@
+# one case per line: the arguments after "python3 cli.py"
+slug "Hello, World! 2026"
+shout hello --twice
+count data/words.txt
+count data/missing.txt
+note todo "buy milk"
+{"args": ["hello", "Ada"], "env": {"GREETING": "Hi"}}

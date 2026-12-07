@@ -1,0 +1,53 @@
+package index
+
+import (
+	"reflect"
+	"testing"
+
+	"goanything.local/repo/internal/garuntime"
+)
+
+func TestSplit(t *testing.T) {
+	got, err := Split("fooBar baz_QUXThing")
+	want := toValues([]string{"foo", "Bar", "baz", "QUX", "Thing"})
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("Split = %v, %v", got, err)
+	}
+	if _, err := Split(5); err == nil {
+		t.Fatal("Split(5) should be a TypeError")
+	}
+}
+
+func TestSeparateNumbers(t *testing.T) {
+	got, _ := SplitSeparateNumbers("version1a2")
+	want := toValues([]string{"version", "1", "a", "2"})
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestCases(t *testing.T) {
+	cases := []struct {
+		fn   func(garuntime.Value, garuntime.Value) (garuntime.Value, error)
+		in   string
+		want string
+	}{
+		{CamelCase, "test string", "testString"},
+		{PascalCase, "test string", "TestString"},
+		{SnakeCase, "Test String", "test_string"},
+		{KebabCase, "Test String", "test-string"},
+		{ConstantCase, "test string", "TEST_STRING"},
+		{CapitalCase, "test string", "Test String"},
+		{SentenceCase, "TEST STRING", "Test string"},
+		{TrainCase, "test string", "Test-String"},
+		{PascalSnakeCase, "test string", "Test_String"},
+		{DotCase, "test string", "test.string"},
+		{PathCase, "test string", "test/string"},
+	}
+	for _, c := range cases {
+		got, err := c.fn(c.in, garuntime.Undefined{})
+		if err != nil || got != c.want {
+			t.Errorf("%q: got %v, %v want %q", c.in, got, err, c.want)
+		}
+	}
+}

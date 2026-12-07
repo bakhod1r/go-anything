@@ -1,0 +1,28 @@
+# build output
+/go-anything
+go-anything/
+/dist/
+*.test
+*.out
+coverage.out
+*.exe
+
+# go-anything caches and recordings
+.go-anything/
+
+# test fixture build output
+testdata/**/go/bin/
+testdata/**/harness/target/
+testdata/**/harness/bin/
+testdata/**/harness/obj/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~

@@ -1,0 +1,86 @@
+{"fn": "shellsplit", "args": ["a b c"]}
+{"fn": "shellescape", "args": ["a b c"]}
+{"fn": "shellsplit", "args": ["  lead trail  "]}
+{"fn": "shellescape", "args": ["  lead trail  "]}
+{"fn": "shellsplit", "args": ["'single quoted' \"double \\\"esc\\\" q\""]}
+{"fn": "shellescape", "args": ["'single quoted' \"double \\\"esc\\\" q\""]}
+{"fn": "shellsplit", "args": ["a\\ b"]}
+{"fn": "shellescape", "args": ["a\\ b"]}
+{"fn": "shellsplit", "args": ["a\\\nb"]}
+{"fn": "shellescape", "args": ["a\\\nb"]}
+{"fn": "shellsplit", "args": ["x\\"]}
+{"fn": "shellescape", "args": ["x\\"]}
+{"fn": "shellsplit", "args": ["'open"]}
+{"fn": "shellescape", "args": ["'open"]}
+{"fn": "shellsplit", "args": ["\"open"]}
+{"fn": "shellescape", "args": ["\"open"]}
+{"fn": "shellsplit", "args": ["a\u0000b"]}
+{"fn": "shellescape", "args": ["a\u0000b"]}
+{"fn": "shellsplit", "args": ["a'b'c\"d\"e"]}
+{"fn": "shellescape", "args": ["a'b'c\"d\"e"]}
+{"fn": "shellsplit", "args": ["\"a\\$b\\`c\\\\d\""]}
+{"fn": "shellescape", "args": ["\"a\\$b\\`c\\\\d\""]}
+{"fn": "shellsplit", "args": ["tab\there\nnl"]}
+{"fn": "shellescape", "args": ["tab\there\nnl"]}
+{"fn": "shellsplit", "args": ["héllo wörld"]}
+{"fn": "shellescape", "args": ["héllo wörld"]}
+{"fn": "shellsplit", "args": ["日本 語"]}
+{"fn": "shellescape", "args": ["日本 語"]}
+{"fn": "shellsplit", "args": ["''"]}
+{"fn": "shellescape", "args": ["''"]}
+{"fn": "shellsplit", "args": ["\"\""]}
+{"fn": "shellescape", "args": ["\"\""]}
+{"fn": "shellsplit", "args": ["a '' b"]}
+{"fn": "shellescape", "args": ["a '' b"]}
+{"fn": "shellsplit", "args": ["\\n"]}
+{"fn": "shellescape", "args": ["\\n"]}
+{"fn": "shellsplit", "args": ["'a\nb'"]}
+{"fn": "shellescape", "args": ["'a\nb'"]}
+{"fn": "shellsplit", "args": ["foo\"bar baz\"qux"]}
+{"fn": "shellescape", "args": ["foo\"bar baz\"qux"]}
+{"fn": "shellsplit", "args": ["\\'"]}
+{"fn": "shellescape", "args": ["\\'"]}
+{"fn": "shellsplit", "args": ["one\\\n two"]}
+{"fn": "shellescape", "args": ["one\\\n two"]}
+{"fn": "shellsplit", "args": ["   "]}
+{"fn": "shellescape", "args": ["   "]}
+{"fn": "shellsplit", "args": ["\u000b\f"]}
+{"fn": "shellescape", "args": ["\u000b\f"]}
+{"fn": "shellsplit", "args": ["\"x\\\ny\""]}
+{"fn": "shellescape", "args": ["\"x\\\ny\""]}
+{"fn": "shellsplit", "args": ["a;b|c&d"]}
+{"fn": "shellescape", "args": ["a;b|c&d"]}
+{"fn": "shellsplit", "args": ["it's"]}
+{"fn": "shellescape", "args": ["it's"]}
+{"fn": "shellsplit", "args": ["quo\"te"]}
+{"fn": "shellescape", "args": ["quo\"te"]}
+{"fn": "shellsplit", "args": ["#{x} #$y #@z"]}
+{"fn": "shellescape", "args": ["#{x} #$y #@z"]}
+{"fn": "shellsplit", "args": ["~/path *.rb"]}
+{"fn": "shellescape", "args": ["~/path *.rb"]}
+{"fn": "shellsplit", "args": [""]}
+{"fn": "shellescape", "args": [""]}
+{"fn": "shellsplit", "args": ["é́"]}
+{"fn": "shellescape", "args": ["é́"]}
+{"fn": "shelljoin", "args": [[]]}
+{"fn": "shelljoin", "args": [["a b", "c"]]}
+{"fn": "shelljoin", "args": [["", 1, null, true]]}
+{"fn": "shelljoin", "args": [[["x y", 1], {"k": "v w"}]]}
+{"fn": "shelljoin", "args": [["it's", "\"q\""]]}
+{"fn": "shelljoin", "args": [[1.5, 2.0, 1e+20, -0.0, 3]]}
+{"fn": "shelljoin", "args": [[[]]]}
+{"fn": "shelljoin", "args": [{"a": 1, "b": [1, 2]}]}
+{"fn": "shelljoin", "args": ["str"]}
+{"fn": "shelljoin", "args": [null]}
+{"fn": "shelljoin", "args": ["é ü"]}
+{"fn": "shelljoin", "args": [["\n"]]}
+{"fn": "shellescape", "args": [1e+20]}
+{"fn": "shellescape", "args": [1e-05]}
+{"fn": "shellescape", "args": [-0.0]}
+{"fn": "shellescape", "args": [123456789012345678]}
+{"fn": "shellescape", "args": [2.5e-07]}
+{"fn": "shellescape", "args": [{"a": {"b": null}}]}
+{"fn": "shellescape", "args": [[null, true, "s#{x}"]]}
+{"fn": "shellescape", "args": [{"k": 1.5}]}
+{"fn": "shellescape", "args": [[[1, [2, "3"]]]]}
+{"fn": "shellescape", "args": [{"$t": "int", "v": "123456789012345678901234567890"}]}

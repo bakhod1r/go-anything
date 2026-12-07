@@ -1,0 +1,8 @@
+{
+  "name": "go-anything",
+  "version": "0.1.0",
+  "description": "Port code to Go piece by piece, checked against what the original actually did.",
+  "license": "MIT",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

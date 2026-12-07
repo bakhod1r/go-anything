@@ -1,0 +1,3 @@
+{"v":1,"id":"slugify-0007","fn":"slugify","args":["Hello World"],"result":{"ok":"hello-world"},"args_after":["Hello World"],"stdout":"","source":"generated"}
+{"v":1,"id":"slugify-0008","fn":"slugify","args":[null],"result":{"err":{"type":"TypeError","message":"expected a string"}},"args_after":["Hello World"],"stdout":"","source":"given"}
+{"v":1,"id":"stats-0001","fn":"Stats.mean","args":[[1.0,2.5,{"$t":"nan"}],{"k":1}],"result":{"ok":{"$t":"-0"}},"args_after":[[1.0],null],"stdout":"computing\n","source":"tests"}

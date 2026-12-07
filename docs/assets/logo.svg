@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Go Anything logo">
+  <rect width="140" height="140" rx="30" fill="#00ADD8"/>
+  <path d="M28 70h58" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M68 44l30 26-30 26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="36" cy="100" r="6" fill="#fff" fill-opacity=".55"/>
+  <circle cx="54" cy="100" r="6" fill="#fff" fill-opacity=".8"/>
+  <circle cx="72" cy="100" r="6" fill="#fff"/>
+</svg>

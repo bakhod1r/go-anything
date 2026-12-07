@@ -1,0 +1,20 @@
+// Package {{.Package}} is the Go port of {{.Unit}}.
+//
+// Every function starts as a stub that returns an Unported error. Replace the
+// bodies with the real port, then run go-anything diff to check it against the
+// recorded behavior of the original.
+package {{.Package}}
+
+import (
+{{- range .Imports}}
+	"{{.}}"
+{{- end}}
+
+	"{{.Module}}/internal/garuntime"
+)
+{{range .Exports}}
+// {{.GoName}} ports {{.Name}}.
+func {{.GoName}}({{.Params}}) {{.Results}} {
+	return {{.Zero}}garuntime.Unported({{printf "%q" .Name}})
+}
+{{end}}

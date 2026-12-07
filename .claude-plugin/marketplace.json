@@ -1,0 +1,11 @@
+{
+  "name": "go-anything",
+  "owner": { "name": "go-anything contributors" },
+  "plugins": [
+    {
+      "name": "go-anything",
+      "source": "./",
+      "description": "Skill and MCP server for porting code to Go with go-anything. Needs the go-anything binary on PATH."
+    }
+  ]
+}

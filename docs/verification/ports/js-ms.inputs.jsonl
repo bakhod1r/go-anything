@@ -1,0 +1,26 @@
+{"fn":"ms","args":["1d"]}
+{"fn":"ms","args":["10h"]}
+{"fn":"ms","args":["2.5 hrs"]}
+{"fn":"ms","args":["-1.5h"]}
+{"fn":"ms","args":[".5ms"]}
+{"fn":"ms","args":["1 year"]}
+{"fn":"ms","args":["1w"]}
+{"fn":"ms","args":["100 MS"]}
+{"fn":"ms","args":["abc"]}
+{"fn":"ms","args":[""]}
+{"fn":"ms","args":[60000]}
+{"fn":"ms","args":[60000,{"long":true}]}
+{"fn":"ms","args":[2000]}
+{"fn":"ms","args":[-3 ,{"long":true}]}
+{"fn":"ms","args":[86400000,{"long":true}]}
+{"fn":"ms","args":[7200000,{"long":true}]}
+{"fn":"ms","args":[1500,{"long":true}]}
+{"fn":"ms","args":[604800000]}
+{"fn":"ms","args":[31557600000,{"long":true}]}
+{"fn":"ms","args":[0]}
+{"fn":"ms","args":[null]}
+{"fn":"ms","args":[true]}
+{"fn":"ms","args":[{"a":1}]}
+{"fn":"ms","args":["1d",null]}
+{"fn":"ms","args":[1000,{"long":false}]}
+{"fn":"ms","args":[1e300]}

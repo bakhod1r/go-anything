@@ -1,0 +1,77 @@
+name: action-selftest
+
+on:
+  pull_request:
+    paths:
+      - action.yml
+      - .github/workflows/action-selftest.yml
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag to install through the download path (empty skips that job).
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  local-binary:
+    name: local binary (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build the binary
+        run: go build -trimpath -o "$RUNNER_TEMP/go-anything-build" ./cmd/go-anything
+      - name: Action refuses a directory that is not a unit
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          binary-path: ${{ runner.temp }}/go-anything-build
+          working-directory: testdata/fixtures
+          units: js-slug
+      - name: Expect a failing verdict
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+          VERDICT: ${{ steps.bad.outputs.verdict }}
+        run: |
+          test "$OUTCOME" = "failure"
+          test "$VERDICT" = "fail"
+      - name: Action fails when no units exist
+        id: none
+        continue-on-error: true
+        uses: ./
+        with:
+          binary-path: ${{ runner.temp }}/go-anything-build
+          working-directory: testdata/fixtures/py-colors
+      - name: Expect failure for no units
+        env:
+          OUTCOME: ${{ steps.none.outcome }}
+        run: test "$OUTCOME" = "failure"
+
+  release-download:
+    name: release download
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.release != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install only (units point at a fixture, failure is allowed)
+        id: dl
+        continue-on-error: true
+        uses: ./
+        with:
+          version: ${{ inputs.release }}
+          working-directory: testdata/fixtures
+          units: js-slug
+      - name: Installed the requested version
+        env:
+          VERSION: ${{ steps.dl.outputs.version }}
+          WANT: ${{ inputs.release }}
+        run: test "$VERSION" = "$WANT"
