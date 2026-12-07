@@ -82,6 +82,7 @@ func TestAppendFile(t *testing.T) {
 
 func TestResolve(t *testing.T) {
 	t.Parallel()
+	root := t.TempDir()
 	tests := []struct {
 		rel string
 		ok  bool
@@ -94,7 +95,7 @@ func TestResolve(t *testing.T) {
 		{"", false},
 	}
 	for _, tc := range tests {
-		got, err := Resolve("/root", tc.rel)
+		got, err := Resolve(root, tc.rel)
 		if tc.ok {
 			if err != nil || got == "" {
 				t.Errorf("Resolve(%q) = %q, %v", tc.rel, got, err)

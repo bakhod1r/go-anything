@@ -58,13 +58,14 @@ func TestSyncDirMissing(t *testing.T) {
 
 func TestResolveTable(t *testing.T) {
 	t.Parallel()
+	root := t.TempDir()
 	for _, rel := range []string{"..", "../x", "/abs", "a/../../b", ""} {
-		if _, err := Resolve("/root", rel); err == nil {
+		if _, err := Resolve(root, rel); err == nil {
 			t.Errorf("%q: want escape", rel)
 		}
 	}
-	got, err := Resolve("/root", "a/./b")
-	if err != nil || got != filepath.Join("/root", "a", "b") {
+	got, err := Resolve(root, "a/./b")
+	if err != nil || got != filepath.Join(root, "a", "b") {
 		t.Fatalf("got %q %v", got, err)
 	}
 }
