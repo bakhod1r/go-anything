@@ -43,7 +43,10 @@ func TestReadEarlyStop(t *testing.T) {
 		}
 	}
 	n := 0
-	for range Read(p) {
+	for _, err := range Read(p) {
+		if err != nil {
+			t.Fatal(err)
+		}
 		n++
 		break
 	}

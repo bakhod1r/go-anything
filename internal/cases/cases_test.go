@@ -154,7 +154,10 @@ func TestReadWriteStream(t *testing.T) {
 		t.Fatalf("n = %d", n)
 	}
 	// early stop
-	for range Read(strings.NewReader(data)) {
+	for _, err := range Read(strings.NewReader(data)) {
+		if err != nil {
+			t.Fatal(err)
+		}
 		break
 	}
 }
