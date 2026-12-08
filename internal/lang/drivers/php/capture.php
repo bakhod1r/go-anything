@@ -23,7 +23,10 @@ final class GaCapture
             foreach ($args as $a) {
                 $enc[] = GaDriver::encode($a);
             }
-            file_put_contents(self::$out, '{"fn":' . GaDriver::encStr($name) . ',"args":[' . implode(',', $enc) . "]}\n", FILE_APPEND | LOCK_EX);
+            $line = '{"fn":' . GaDriver::encStr($name) . ',"args":[' . implode(',', $enc) . "]}\n";
+            // The "file" wrapper is ours and implements no writing, so write through the native one; a plain
+            // file_put_contents here fails with "stream_write is not implemented" and records nothing.
+            GaFileWrapper::native(static fn () => file_put_contents(self::$out, $line, FILE_APPEND | LOCK_EX));
         } catch (\Throwable $e) {
             // an argument that cannot be recorded is skipped, never fatal
         }
@@ -62,7 +65,7 @@ final class GaFileWrapper
     private mixed $dir = null;
 
     /** @template T @param callable():T $fn @return T */
-    private static function native(callable $fn): mixed
+    public static function native(callable $fn): mixed
     {
         stream_wrapper_restore('file');
         try {

@@ -57,7 +57,7 @@ func Mean(xs []float64) (float64, error) {
 func Shout(s string) (string, error) {
 	// .NET maps every letter by its simple uppercase except the dotless i, which it leaves alone.
 	return strings.Map(func(r rune) rune {
-		if r == 0x131 {
+		if r == '\u0131' {
 			return r
 		}
 		return unicode.ToUpper(r)

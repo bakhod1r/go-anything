@@ -932,3 +932,18 @@ func TestPythonKeepsCommandLineEntryPoints(t *testing.T) {
 		}
 	}
 }
+
+func TestFailureTextKeepsTheCompilerErrorLines(t *testing.T) {
+	t.Parallel()
+	stdout := "MSBuild version 17\n  Determining projects to restore...\nProgram.cs(12,5): error CS1002: ; expected [/x/Harness.csproj]\nText.cs(3,1): error CS0246: The type or namespace name 'Foo' could not be found\nBuild FAILED.\n"
+	stderr := "MSBuild server unavailable: the current server state could not be determined. Falling back to an in-process build.\n\nThe build failed. Fix the build errors and run again.\n"
+	got := script.FailureTextForTest(stdout, stderr)
+	for _, want := range []string{"error CS1002", "error CS0246", "The build failed"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the failure text lacks %q:\n%s", want, got)
+		}
+	}
+	if plain := script.FailureTextForTest("some output\n", "boom\n"); plain != "boom" {
+		t.Errorf("no error lines: %q", plain)
+	}
+}

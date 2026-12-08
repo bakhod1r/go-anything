@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -173,7 +174,7 @@ func (s *Script) run(ctx context.Context, repo, driver string, pin bool, stdin [
 	if err != nil {
 		var ee *process.ExitError
 		if errors.As(err, &ee) {
-			return nil, fmt.Errorf("%s driver %s: %w: %s", s.cfg.ID, args[0], lang.ErrDriver, tail(ee.Stderr, 25))
+			return nil, fmt.Errorf("%s driver %s: %w (exit %d): %s", s.cfg.ID, args[0], lang.ErrDriver, ee.Code, failureText(string(res.Stdout), ee.Stderr))
 		}
 		return nil, fmt.Errorf("%s driver %s: %w", s.cfg.ID, args[0], err)
 	}
@@ -517,4 +518,34 @@ func RunHook(ctx context.Context, repo string, env, cmd []string) error {
 		return fmt.Errorf("run %s: %w", strings.Join(cmd, " "), err)
 	}
 	return nil
+}
+
+// compilerLineRE matches the lines a compiler or build tool uses for its errors: "error CS1002", "error MSB1009",
+// "error NU1101", "error:" and javac-style "error:".
+var compilerLineRE = regexp.MustCompile(`(?i)\berror\b\s*(?:[A-Z]{2,5}\d+|:)`)
+
+// failureText says why a driver failed. Build tools such as dotnet print their errors on standard output, so
+// the text holds the error lines of both streams first and falls back to the tail of the error stream.
+func failureText(stdout, stderr string) string {
+	var errs []string
+	seen := map[string]bool{}
+	for _, text := range []string{stderr, stdout} {
+		for _, line := range strings.Split(text, "\n") {
+			line = strings.TrimSpace(line)
+			if line != "" && compilerLineRE.MatchString(line) && !seen[line] {
+				seen[line] = true
+				errs = append(errs, line)
+			}
+		}
+	}
+	if len(errs) > 0 {
+		if len(errs) > 25 {
+			errs = errs[:25]
+		}
+		return strings.Join(errs, "\n") + "\n--- end of error lines; the last lines of output:\n" + tail(strings.TrimSpace(stderr+"\n"+stdout), 8)
+	}
+	if strings.TrimSpace(stderr) == "" {
+		return tail(stdout, 25)
+	}
+	return tail(stderr, 25)
 }

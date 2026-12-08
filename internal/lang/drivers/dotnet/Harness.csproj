@@ -12,6 +12,8 @@
     <NoWarn>CS0219;CS0162;CS8632;CS1591</NoWarn>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <BuildInParallel>false</BuildInParallel>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
