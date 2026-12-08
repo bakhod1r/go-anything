@@ -738,6 +738,37 @@ public class Driver {
             }
             urls.add(out.toUri().toURL());
         }
+        if (l.kotlin) {
+            // Compiled Kotlin calls into kotlin-stdlib; without it every call fails with NoClassDefFoundError.
+            String stdlib = System.getenv("GO_ANYTHING_KOTLIN_STDLIB");
+            if (stdlib == null || stdlib.isEmpty()) {
+                for (Path p : cp) {
+                    if (Files.isRegularFile(p) && p.getFileName().toString().startsWith("kotlin-stdlib")) {
+                        stdlib = p.toString();
+                    }
+                }
+            }
+            // Not fatal here: a unit that never touches the library still loads, and a call that does fails
+            // with the message in execute() instead of being recorded as an outcome.
+            if (stdlib != null && !stdlib.isEmpty()) {
+                urls.add(Paths.get(stdlib).toUri().toURL());
+            }
+            if (shim != null) {
+                // The unit is already compiled, so only the shim (goanything.GoAnything, used by bench) needs javac.
+                JavaCompiler jc = ToolProvider.getSystemJavaCompiler();
+                if (jc == null) {
+                    throw new IllegalStateException("javac is not available: run the driver with a JDK, not a JRE");
+                }
+                DiagnosticCollector<JavaFileObject> diags = new DiagnosticCollector<>();
+                try (StandardJavaFileManager fm = jc.getStandardFileManager(diags, null, StandardCharsets.UTF_8)) {
+                    List<String> opts = new ArrayList<>(Arrays.asList("-proc:none", "-nowarn", "-Xlint:none", "-encoding", "UTF-8", "-d", out.toString()));
+                    if (!jc.getTask(null, fm, diags, opts, null, fm.getJavaFileObjectsFromPaths(Arrays.asList(shim))).call()) {
+                        throw new IllegalStateException("the shim did not compile: " + diags.getDiagnostics());
+                    }
+                }
+                urls.add(out.toUri().toURL());
+            }
+        }
         for (Path p : cp) {
             urls.add(p.toUri().toURL());
         }
@@ -1290,6 +1321,11 @@ public class Driver {
             result = m.invoke(null, args);
         } catch (InvocationTargetException e) {
             thrown = e.getCause();
+            if (thrown instanceof NoClassDefFoundError || thrown instanceof ClassNotFoundException) {
+                // A missing class is the environment, not what the original does: never record it as an outcome.
+                throw new IllegalStateException(name + " could not run, a class it needs is missing from the class path: " + thrown
+                    + " (for Kotlin, set KOTLIN_HOME or add kotlin-stdlib.jar to GO_ANYTHING_CLASSPATH)");
+            }
         } catch (IllegalAccessException e) {
             throw new Drop("cannot call " + name + ": " + e.getMessage());
         } finally {

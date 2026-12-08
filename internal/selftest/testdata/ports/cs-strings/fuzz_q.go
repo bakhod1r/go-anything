@@ -2,6 +2,7 @@ package text
 
 import (
 	"strings"
+	"unicode"
 	"unicode/utf16"
 
 	"goanything.local/cs-strings/internal/garuntime"
@@ -57,5 +58,11 @@ func Mean(xs []float64) (float64, error) {
 // Shout ports Shout. The harness runs with the invariant culture, so ToUpper
 // is the invariant mapping; with the current culture it would differ for "i" in Turkish.
 func Shout(s string) (string, error) {
-	return strings.ToUpper(s), nil
+	// .NET maps every letter by its simple uppercase except the dotless i, which it leaves alone.
+	return strings.Map(func(r rune) rune {
+		if r == 0x131 {
+			return r
+		}
+		return unicode.ToUpper(r)
+	}, s), nil
 }

@@ -35,6 +35,9 @@ type Config struct {
 	Driver      []byte   // the driver source
 	Exts        []string // unit file extensions, with dot
 	Env         []string // extra KEY=VALUE entries for every run
+	// EnvFunc adds entries that depend on the machine (the Kotlin runtime jar, for example). It gets the
+	// environment and PATH lookup of the run; entries it returns are added after Env.
+	EnvFunc func(environ []string, lookPath func(string) (string, error)) []string
 	// Companions are extra files written next to the driver (a project file the
 	// driver needs, for example), by file name.
 	Companions map[string][]byte
@@ -106,6 +109,9 @@ func (s *Script) runEnv(repo string, pin bool) []string {
 	}
 	env = append(env, "GO_ANYTHING_REPO="+repo, "CI=1", "PYTHONHASHSEED=0", "PYTHONDONTWRITEBYTECODE=1", "PYTHONUTF8=1", "NODE_NO_WARNINGS=1", "GO_ANYTHING_MODE=original")
 	env = append(env, s.cfg.Env...)
+	if s.cfg.EnvFunc != nil {
+		env = append(env, s.cfg.EnvFunc(s.environ, s.lookPath)...)
+	}
 	if pin {
 		env = append(env, "GO_ANYTHING_PIN_CLOCK=2026-01-01T00:00:00Z;seed=1")
 	}

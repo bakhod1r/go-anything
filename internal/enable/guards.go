@@ -297,6 +297,8 @@ func kotlinGuard(m *manifest.Manifest, e manifest.Export, text string) (int, str
 	return at, fmt.Sprintf("if (goanything.GoAnything.takes(%q)) { return %s as %s }", e.Name, call, ret), nil
 }
 
+var csAttributeRE = regexp.MustCompile(`^\s*(?:\[[^\]]+\]\s*)+`)
+
 func csharpGuard(m *manifest.Manifest, e manifest.Export, text string) (int, string, error) {
 	re := regexp.MustCompile(`\bpublic\s+static\s+(?:(?:async|unsafe)\s+)*([\w.<>\[\]?, ]+?)\s+` + regexp.QuoteMeta(e.Name) + `\s*\(`)
 	locs := re.FindAllStringSubmatchIndex(text, -1)
@@ -313,7 +315,8 @@ func csharpGuard(m *manifest.Manifest, e manifest.Export, text string) (int, str
 	var types, args []string
 	for _, piece := range splitTop(text[open+1 : closeP]) {
 		piece, _, _ = strings.Cut(piece, "=")
-		piece = strings.TrimSpace(regexp.MustCompile(`\[[^\]]*\]\s*`).ReplaceAllString(piece, ""))
+		// Drop attributes ([In], [NotNull]) at the start of the parameter; the [] of an array type stays.
+		piece = strings.TrimSpace(csAttributeRE.ReplaceAllString(piece, ""))
 		for _, bad := range []string{"ref ", "out ", "params ", "this ", "in "} {
 			if strings.HasPrefix(piece, bad) {
 				return 0, "", fmt.Errorf("%s has a %s parameter: %w", e.Name, strings.TrimSpace(bad), ErrCannotRebind)

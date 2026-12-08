@@ -404,6 +404,19 @@ func TestGuardsAreRemovableLines(t *testing.T) {
 			},
 		},
 	}
+	tests = append(tests, struct {
+		name, lang, unit, src string
+		exports               []manifest.Export
+		want                  []string
+	}{
+		"csharp arrays and attributes", "cs", "src/Text.cs",
+		"public static class Text\n{\n    public static double Mean(double[] xs)\n    {\n        return 0;\n    }\n\n    public static int Sum([System.Diagnostics.CodeAnalysis.NotNull] int[,] grid, string[] names)\n    {\n        return 0;\n    }\n}\n",
+		[]manifest.Export{{Name: "Mean"}, {Name: "Sum"}},
+		[]string{
+			`new System.Type[] {typeof(double[])}, typeof(double), xs)`,
+			`new System.Type[] {typeof(int[,]), typeof(string[])}, typeof(int), grid, names)`,
+		},
+	})
 	for _, tc := range tests {
 		m := &manifest.Manifest{Lang: tc.lang, Unit: tc.unit, Exports: tc.exports}
 		got, err := insertGuards(m, "src_text", []byte(tc.src))
